@@ -150,31 +150,36 @@ def main():
 
     variations = []
 
-    for delta in [0.05, 0.10, 0.20]:
+    for pct in [0.05, 0.10, 0.20]:
 
         variations.extend([
-            ("prescription", +delta),
-            ("prescription", -delta),
+            ("prescription", +pct),
+            ("prescription", -pct),
 
-            ("competition", +delta),
-            ("competition", -delta),
+            ("competition", +pct),
+            ("competition", -pct),
 
-            ("population", +delta),
-            ("population", -delta),
+            ("population", +pct),
+            ("population", -pct),
 
-            ("road", +delta),
-            ("road", -delta),
+            ("road", +pct),
+            ("road", -pct),
         ])
 
     for variable, delta in variations:
 
         weights = base_weights.copy()
 
-        weights[variable] += delta
+        weights[variable] *= (1 + delta)
 
         # جلوگیری از منفی شدن وزن
         for k in weights:
             weights[k] = max(weights[k], 0.0)            
+
+        total = sum(weights.values())
+
+        for k in weights:
+            weights[k] /= total            
 
         selected = evaluate_weights(
             candidates,
@@ -190,6 +195,11 @@ def main():
             baseline_ids,
             selected["candidate_id"],
         )
+
+        shared_locations = round(
+            200 * similarity / (1 + similarity),
+            1,
+        )        
 
         mean_score = selected[
             "final_score"
@@ -215,11 +225,8 @@ def main():
             "jaccard_similarity":
                 similarity,
 
-            "changed_locations":
-                100 - round(
-                    similarity * 100,
-                    1,
-                ),
+            "shared_locations":
+                shared_locations,
 
             "mean_final_score":
                 mean_score,
@@ -301,11 +308,11 @@ def main():
 
     plt.bar(
         results["scenario"],
-        results["changed_locations"],
+        results["shared_locations"],
     )
 
     plt.ylabel(
-        "Changed Locations (%)"
+        "Shared Locations (%)"
     )
 
     plt.xticks(
@@ -341,7 +348,7 @@ def main():
             [
                 "scenario",
                 "jaccard_similarity",
-                "changed_locations",
+                "shared_locations",
             ]
         ]
         .sort_values(

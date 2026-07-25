@@ -204,6 +204,14 @@ def main():
         selected_ids,
     )
 
+    shared_locations = len(
+        baseline_ids & selected_ids
+    )
+
+    replaced_locations = (
+        len(baseline_ids) - shared_locations
+    )
+
     print()
     print(f"Jaccard similarity = {jaccard_score:.3f}")
 
@@ -282,6 +290,10 @@ def main():
 
             "Jaccard similarity",
 
+            "Shared locations",
+
+            "Replaced locations",
+
             "Mean distance (m)",
 
             "Median distance (m)",
@@ -297,6 +309,10 @@ def main():
             len(selected),
 
             jaccard_score,
+
+            shared_locations,
+
+            replaced_locations,
 
             selected["nearest_existing_m"].mean(),
 

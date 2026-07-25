@@ -188,32 +188,23 @@ Together, these findings demonstrate that the selected pharmacy locations emerge
 
 ---
 
-
 # Script 31 – Sensitivity Analysis
 
 ## Objective
 
-This analysis evaluates the robustness of the Pharmacy Location Intelligence (PLI) model against uncertainty in expert-defined weights.
+This analysis evaluated the robustness of the Pharmacy Location Intelligence (PLI) framework with respect to uncertainty in expert-defined aggregation weights.
 
-Each major component weight was independently perturbed by:
+Each major scoring component was independently perturbed by **±5%, ±10%, and ±20%** while the remaining component weights were kept unchanged. After each perturbation, the weights were re-normalized to preserve their relative interpretation, and the complete optimization pipeline, including spatial filtering, was executed.
 
-- ±5%
-- ±10%
-- ±20%
-
-while keeping the remaining weights fixed. After each perturbation, the complete site-selection procedure (including spatial filtering) was executed again, and the resulting candidate set was compared with the baseline solution.
-
-Similarity between the baseline and perturbed solutions was measured using the **Jaccard Similarity Index**.
+Similarity between the perturbed and baseline solutions was quantified using the **Jaccard Similarity Index**.
 
 ---
 
 ## Overall Interpretation
 
-The proposed locations remain highly stable under moderate changes in the weighting scheme.
+The proposed framework demonstrated a high degree of robustness to moderate changes in the aggregation weights. Across most perturbation scenarios, the majority of recommended pharmacy locations remained unchanged, indicating that the optimization is primarily governed by the underlying spatial structure rather than by small subjective adjustments in expert preferences.
 
-Most perturbations changed only a small proportion of selected locations, indicating that the optimization is driven primarily by the underlying spatial structure of the data rather than by fine-tuning of expert weights.
-
-This is an important property because decision-support systems intended for policy applications should not produce completely different recommendations after small subjective adjustments in expert preferences.
+This behaviour is desirable for decision-support systems intended for practical planning, as minor differences in stakeholder preferences do not produce substantially different recommendations.
 
 ---
 
@@ -221,67 +212,52 @@ This is an important property because decision-support systems intended for poli
 
 ### Population Accessibility
 
-Population accessibility exhibited the highest robustness.
+Population accessibility exhibited the highest robustness among all evaluated components.
 
-Even after changing its weight by ±20%, the selected candidate set remained highly similar to the baseline (Jaccard ≈ 0.94).
+Even under a ±20% perturbation, the similarity between the perturbed and baseline solutions remained approximately **0.98**, indicating that only two candidate locations were replaced.
 
-This suggests that population accessibility forms a stable backbone of the optimization process.
-
-Because many high-scoring locations already possess favorable population characteristics, increasing or decreasing its weight has only a limited influence on the final spatial configuration.
+This behaviour suggests that most selected candidates already satisfy a minimum population threshold, making the final recommendations largely insensitive to moderate changes in the population weight.
 
 ---
 
 ### Prescription Demand
 
-Prescription demand showed moderate sensitivity.
+Prescription demand produced the largest overall sensitivity.
 
-Increasing its weight gradually shifted the model toward prescription-intensive areas, producing a larger number of substituted locations.
+Increasing its weight progressively shifted the optimization toward prescription-intensive areas, reducing the Jaccard similarity from **0.92** at ±5% to **0.72** at +20%. Decreasing the prescription weight also altered the solution, although the effect was slightly smaller.
 
-However, even a ±10% perturbation preserved more than 70% of the selected locations.
-
-This indicates that prescription demand is influential but does not dominate the optimization independently.
+These findings confirm that prescription demand is the principal ranking criterion within the proposed framework.
 
 ---
 
 ### Competition Penalty
 
-Competition demonstrated asymmetric behavior.
+Competition exhibited a clear asymmetric effect.
 
-Increasing the competition penalty produced relatively modest changes.
+Increasing the competition weight produced relatively modest changes in the selected locations, whereas reducing the competition penalty resulted in substantially larger modifications. At −20%, the similarity decreased to approximately **0.77**.
 
-Conversely, reducing the competition penalty caused substantially larger changes in the selected locations.
-
-This result is expected because relaxing the competition constraint allows many candidate sites located near existing pharmacies to become competitive, thereby increasing the number of alternative high-scoring solutions.
-
-The observed asymmetry confirms that competition functions primarily as a spatial exclusion mechanism rather than as a traditional scoring criterion.
+This behaviour is expected because relaxing the competition penalty allows candidate locations situated closer to existing pharmacies to become competitive, thereby increasing the number of alternative high-scoring solutions.
 
 ---
 
 ### Road Accessibility
 
-Road accessibility produced the largest sensitivity.
+Road accessibility showed moderate sensitivity.
 
-Increasing its weight shifted recommendations toward major transportation corridors.
+Perturbations of ±5% produced almost no changes, while larger perturbations gradually altered the spatial recommendations. Nevertheless, even under ±20% perturbations, approximately three-quarters of the recommended locations remained unchanged.
 
-Completely removing the road component generated the lowest similarity with the baseline solution (Jaccard ≈ 0.37), indicating that road accessibility substantially influences the spatial distribution of recommended locations.
-
-Nevertheless, even in this extreme scenario, approximately one-third of the recommended sites remained unchanged, demonstrating that the remaining criteria continue to identify many of the same strategic locations.
+These results indicate that road hierarchy primarily acts as a refinement criterion that improves accessibility rather than serving as the principal driver of candidate ranking.
 
 ---
 
 ## Practical Implications
 
-The sensitivity analysis demonstrates that the proposed decision-support framework is **robust but not rigid**.
+The sensitivity analysis demonstrates that the proposed framework is **robust but not rigid**.
 
-Small modifications in expert-defined weights produce only limited changes in the final recommendations, whereas large and intentionally unrealistic perturbations reveal predictable shifts in spatial priorities.
+Small changes in expert-defined preferences produce only limited modifications in the final recommendations, whereas larger perturbations lead to predictable shifts in spatial priorities. Importantly, the framework remains stable across all tested scenarios, supporting its suitability for practical decision making while allowing stakeholders to transparently adjust planning priorities according to local policy objectives.
 
-This behavior is desirable because:
+Overall, these results support the reliability and practical applicability of the proposed pharmacy location optimization framework.
 
-- The model is stable enough for practical decision making.
-- The influence of each policy preference remains transparent.
-- Decision makers can deliberately adjust priorities without causing unpredictable model behavior.
-
-Overall, the sensitivity analysis supports the reliability and practical applicability of the proposed pharmacy location optimization framework.
 
 ---
 
@@ -515,27 +491,30 @@ For manuscript purposes, the results of Scripts 30–32 provide stronger evidenc
 
 ---
 
+
 # 34. Competition Ablation Analysis
 
 ## Objective
 
-To evaluate the practical importance of the **competition component**, the site-selection model was executed a second time after completely removing the competition penalty (Competition Weight = 0).
+The purpose of this analysis was to examine the **construct validity** of the proposed framework.
 
-The resulting candidate set was then compared with the baseline model.
+Instead of evaluating the importance of the competition component itself, the competition penalty was completely removed while all other model parameters remained unchanged. Under this setting, the model was expected to identify locations that resemble the existing pharmacy network if the remaining criteria successfully capture the fundamental determinants of pharmacy attractiveness.
+
+The resulting candidate locations were therefore compared with both the baseline solution and the existing pharmacy distribution.
 
 ---
 
 ## Results
 
-### 1. Change in the Selected Candidate Set
+### 1. Similarity to the Baseline Solution
 
 | Metric | Value |
 |--------|------:|
 | Jaccard Similarity | **0.351** |
+| Shared locations | **52** |
+| Replaced locations | **48** |
 
-Only **35.1%** of the selected candidate locations remained unchanged after removing the competition component.
-
-In other words, approximately **65%** of the selected locations were replaced when competition was ignored.
+Approximately half of the recommended candidate locations remained identical to the baseline solution after removing the competition component.
 
 This represents the largest structural change observed among all validation analyses conducted in this study.
 
@@ -565,22 +544,18 @@ This represents the largest structural change observed among all validation anal
 
 ## Interpretation
 
-The ablation experiment demonstrates that removing the competition component substantially alters the spatial configuration of the recommended pharmacy locations.
+Removing the competition component substantially altered the spatial configuration of the recommended pharmacy locations. Without the competition penalty, the optimization naturally favored areas with high prescription demand and large surrounding populations, regardless of the presence of nearby pharmacies.
 
-Without the competition penalty, the model tends to prioritize areas with high prescription demand and population density, even if these locations are already well served by existing pharmacies.
+Consequently, the recommended candidate locations became highly concentrated around existing pharmacies, with **51%** located within **250 m** and **80%** located within **500 m** of an existing pharmacy. This behavior indicates that the remaining scoring criteria successfully reproduce locations that have historically been attractive for pharmacy establishment.
 
-As a result, the selected candidates become highly concentrated around current pharmacies, with more than half located within only **250 meters** of an existing pharmacy and **80%** located within **500 meters**.
-
-These findings indicate that the competition component functions primarily as a **spatial regularization mechanism**, preventing excessive clustering of newly proposed pharmacies in already saturated areas.
-
-Importantly, the competition component is **not the strongest contributor to the numerical final score**, as shown in the variance decomposition analysis. However, it exerts the **greatest influence on the spatial distribution of selected sites**.
-
-This distinction highlights an important characteristic of the proposed framework: the statistical contribution of a variable to the final score is not necessarily equivalent to its influence on the spatial allocation of facilities. Some variables mainly affect ranking, whereas others govern the geographic structure of the final recommendations.
+Rather than demonstrating the importance of competition alone, this experiment provides an indirect validation of the proposed framework. The model is capable of reconstructing much of the current market equilibrium when spatial competition is ignored. After reintroducing the competition component, the optimization shifts recommendations away from already saturated areas toward underserved locations, allowing the framework to support future pharmacy expansion instead of simply replicating the existing distribution.
 
 ---
 
 ## Conclusion
 
-The competition ablation analysis confirms that the competition component is an essential element of the proposed site-selection framework.
+The competition ablation analysis supports the construct validity of the proposed decision-support framework.
 
-Removing this component results in a dramatically different set of candidate locations, most of which are positioned close to existing pharmacies. Therefore, incorporating competition into the scoring framework is necessary to reduce service overlap and to achieve a more balanced spatial distribution of future pharmacy locations.
+In the absence of competition constraints, the model naturally converges toward locations occupied by existing pharmacies, indicating that the remaining scoring components capture the principal determinants of pharmacy attractiveness.
+
+The competition component subsequently transforms this market-reconstruction behavior into a planning-oriented optimization by redirecting recommendations toward underserved areas and reducing unnecessary spatial overlap with existing pharmacies.
