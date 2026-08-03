@@ -125,7 +125,7 @@ The decision engine will recompute all scores and generate new recommended locat
 
 # Scoring Methodology
 
-The scoring process is intentionally divided into two stages.
+The scoring process is intentionally divided into three stages.
 
 ## Stage 1 — Raw Spatial Scores
 
@@ -245,6 +245,11 @@ For every recommended location, the system also reports the dominant criterion (
 This is determined **after normalization and weighting**, meaning it reflects the actual contribution of each criterion to the final ranking rather than the raw values.
 
 This greatly improves interpretability when comparing candidate locations.
+
+
+---
+
+
 # For Developers
 
 To reproduce the complete workflow:
