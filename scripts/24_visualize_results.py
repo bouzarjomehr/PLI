@@ -2,24 +2,27 @@
 Create an interactive map of recommended pharmacy locations.
 """
 
-import sys
 from pathlib import Path
+import sys
 
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.append(str(PROJECT_ROOT))
-
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.append(str(ROOT))
 
 import folium
 import json
 import geopandas as gpd
 import pandas as pd
 import config.app_config as app_config
+
 from folium.plugins import HeatMap
 
-ROOT = Path(__file__).resolve().parents[1]
 
-BEST_AREAS = ROOT / "data" / "processed" / "best_areas.geojson"
+BEST_AREAS = (
+    ROOT
+    / "data"
+    / "processed"
+    / "best_areas.geojson"
+)
 
 MASTER_DATABASE = (
     ROOT
@@ -58,12 +61,20 @@ def main():
     print("Creating Interactive Map")
     print("=" * 60)
 
-    
     # -------------------------------------------------
     # Load datasets
     # -------------------------------------------------
 
     candidates = gpd.read_file(BEST_AREAS)
+
+    candidates = (
+        candidates
+        .sort_values(
+            "final_score",
+            ascending=False,
+        )
+        .reset_index(drop=True)
+    )
 
     facilities = gpd.read_file(
         MASTER_DATABASE
@@ -131,7 +142,7 @@ def main():
         [
             row.geometry.y,
             row.geometry.x,
-            row.population
+            row.population,
         ]
         for row in population.itertuples()
         if row.population > 0
@@ -166,15 +177,10 @@ def main():
     )
 
     colors = {
-
         "Doctor": "#8ecae6",
-
         "Clinic": "#219ebc",
-
         "Hospital": "#023047",
-
         "Pharmacy": "#dd0000",
-
     }
 
     for facility in facilities.itertuples():
@@ -182,8 +188,7 @@ def main():
         popup = folium.Popup(
             f"""
             <b>{facility.name}</b><br>
-
-            Type : {facility.type}
+            Type: {facility.type}
             """,
             max_width=250,
         )
@@ -220,7 +225,6 @@ def main():
             )
 
     pharmacy_layer.add_to(m)
-
     healthcare_layer.add_to(m)
 
     # =================================================
@@ -236,29 +240,66 @@ def main():
     # Recommended Candidate Locations
     # =================================================
 
-    CONFIG_FILE = ROOT / "config" / "scoring.json"
+    CONFIG_FILE = (
+        ROOT
+        / "config"
+        / "scoring.json"
+    )
 
-    with open(CONFIG_FILE, encoding="utf8") as f:
+    with open(
+        CONFIG_FILE,
+        encoding="utf8",
+    ) as f:
         settings = json.load(f)
 
     weights = settings["normalization"]
-    prescription_weight = weights["prescription_weight"]
-    competition_weight = weights["competition_weight"]
-    population_weight = weights["population_weight"]
-    road_weight = weights["road_weight"]
 
-    for idx, candidate in enumerate(candidates.itertuples()):
+    prescription_weight = (
+        weights["prescription_weight"]
+    )
+
+    competition_weight = (
+        weights["competition_weight"]
+    )
+
+    population_weight = (
+        weights["population_weight"]
+    )
+
+    road_weight = (
+        weights["road_weight"]
+    )
+
+    candidate_markers = []
+
+    for idx, candidate in enumerate(
+        candidates.itertuples()
+    ):
+
+        rank = idx + 1
+
+        # -------------------------------------------------
+        # Rank color
+        # -------------------------------------------------
 
         if idx < 20:
             color = "#00441b"
+
         elif idx < 40:
             color = "#1b7837"
+
         elif idx < 60:
             color = "#5aae61"
+
         elif idx < 80:
             color = "#a6d96a"
+
         else:
             color = "#d9f0d3"
+
+        # -------------------------------------------------
+        # Popup
+        # -------------------------------------------------
 
         popup = folium.Popup(
             f"""
@@ -266,8 +307,9 @@ def main():
 
             <h3>{candidate.candidate_id}</h3>
 
-            <b>Rank:</b> {idx+1}<br>
-            <b>Final Weighted Score:</b> {candidate.final_score:.2f}
+            <b>Rank:</b> {rank}<br>
+            <b>Final Weighted Score:</b>
+            {candidate.final_score:.2f}
 
             <hr>
 
@@ -277,32 +319,48 @@ def main():
 
             <tr>
                 <th align="left">Criterion</th>
-                <th align="right" style="text-align: right;">Score</th>
-                <th align="right" style="text-align: right;">Weight</th>
+                <th align="right">Score</th>
+                <th align="right">Weight</th>
             </tr>
 
             <tr>
                 <td>Prescription</td>
-                <td align="right">{candidate.prescription_norm:.1f}</td>
-                <td align="right">{prescription_weight:.0%}</td>
+                <td align="right">
+                    {candidate.prescription_norm:.1f}
+                </td>
+                <td align="right">
+                    {prescription_weight:.0%}
+                </td>
             </tr>
 
             <tr>
                 <td>Competition</td>
-                <td align="right">-{candidate.competition_norm:.1f}</td>
-                <td align="right">-{competition_weight:.0%}</td>
+                <td align="right">
+                    -{candidate.competition_norm:.1f}
+                </td>
+                <td align="right">
+                    -{competition_weight:.0%}
+                </td>
             </tr>
 
             <tr>
                 <td>Population</td>
-                <td align="right">{candidate.population_norm:.1f}</td>
-                <td align="right">{population_weight:.0%}</td>
+                <td align="right">
+                    {candidate.population_norm:.1f}
+                </td>
+                <td align="right">
+                    {population_weight:.0%}
+                </td>
             </tr>
 
             <tr>
                 <td>Road</td>
-                <td align="right">{candidate.road_norm:.1f}</td>
-                <td align="right">{road_weight:.0%}</td>
+                <td align="right">
+                    {candidate.road_norm:.1f}
+                </td>
+                <td align="right">
+                    {road_weight:.0%}
+                </td>
             </tr>
 
             </table>
@@ -332,16 +390,20 @@ def main():
             {candidate.population_score:.1f}<br>
 
             Road:
-            {candidate.road_score:.1f}            
+            {candidate.road_score:.1f}
 
-            <br>            
-            
+            <br>
+
             </div>
             """,
             max_width=360,
         )
 
-        folium.CircleMarker(
+        # -------------------------------------------------
+        # Candidate marker
+        # -------------------------------------------------
+
+        candidate_marker = folium.CircleMarker(
             [
                 candidate.geometry.y,
                 candidate.geometry.x,
@@ -353,67 +415,666 @@ def main():
             fill_opacity=0.95,
             weight=2,
             popup=popup,
-        ).add_to(candidate_layer)
+        )
+
+        candidate_marker.add_to(
+            candidate_layer
+        )
+
+        candidate_markers.append(
+            {
+                "rank": rank,
+                "candidate_id": candidate.candidate_id,
+                "lat": candidate.geometry.y,
+                "lon": candidate.geometry.x,
+                "marker_js": candidate_marker.get_name(),
+            }
+        )
 
     candidate_layer.add_to(m)
 
     # =================================================
-    # Legend
+    # Interactive Sidebar
     # =================================================
 
-    legend = """
-    <div style="
+    map_name = m.get_name()
+
+    rank_buttons = ""
+
+    for item in candidate_markers:
+
+        rank = item["rank"]
+
+        if rank <= 20:
+            rank_color = "#00441b"
+
+        elif rank <= 40:
+            rank_color = "#1b7837"
+
+        elif rank <= 60:
+            rank_color = "#5aae61"
+
+        elif rank <= 80:
+            rank_color = "#a6d96a"
+
+        else:
+            rank_color = "#d9f0d3"
+
+        rank_buttons += f"""
+        <button
+            class="pli-rank-button"
+            onclick="
+                document
+                    .querySelectorAll('.pli-rank-button')
+                    .forEach(function(btn) {{
+                        btn.classList.remove('active');
+                    }});
+
+                this.classList.add('active');
+
+                {map_name}.panTo(
+                    [{item['lat']}, {item['lon']}]
+                );
+
+                {item['marker_js']}.openPopup();
+            "
+        >
+        
+
+            <span style="
+                display:inline-block;
+                width:10px;
+                height:10px;
+                border-radius:50%;
+                background:{rank_color};
+                margin-right:6px;
+            "></span>
+
+            <b>Rank {rank}</b>
+            ({item['candidate_id']})
+
+        </button>
+        """
+
+    # =================================================
+    # Sidebar HTML
+    # =================================================
+
+    sidebar = f"""
+    <style>
+
+    /* ================================================
+       Sidebar toggle button
+       ================================================ */
+
+    #pli-sidebar-toggle {{
         position: fixed;
-        bottom: 25px;
-        left: 25px;
-        width: 285px;
+
+        top: 30px;
+        left: 55px;
+
+        z-index: 10001;
+
+        background: white;
+
+        /* border: 2px solid #555; */
+        border-radius: 6px;
+
+        padding: 9px 12px;
+
+        font-size: 14px;
+
+        cursor: pointer;
+
+        box-shadow:
+            0 2px 8px rgba(0,0,0,0.25);
+    }}
+
+
+    /* ================================================
+       Sidebar
+       ================================================ */
+
+    #pli-sidebar {{
+
+        position: fixed;
+
+        top: 80px;
+        left: 10px;
+
+        width: 340px;
+
+        height: 90vh;
+
+        background:
+            rgba(255,255,255,0.98);
+
+        z-index: 10000;
+
+        box-shadow:
+            3px 0 10px rgba(0,0,0,0.25);
+
+        transition:
+            transform 0.3s ease;
+
+        transform: translateX(0);
+
+        overflow-y: auto;
+
+        padding: 15px;
+
+        box-sizing: border-box;
+
+        font-family: Arial, sans-serif;
+
+        font-size: 13px;
+    }}
+
+
+    /* Closed state */
+
+    #pli-sidebar.closed {{
+
+        transform:
+            translateX(-110%);
+    }}
+
+
+    /* ================================================
+       Sidebar headings
+       ================================================ */
+
+    #pli-sidebar h3 {{
+
+        margin-top: 5px;
+        margin-bottom: 10px;
+    }}
+
+
+    #pli-sidebar h4 {{
+
+        margin-top: 15px;
+        margin-bottom: 8px;
+    }}
+
+
+    /* ================================================
+       Sections
+       ================================================ */
+
+    .pli-section {{
+
+        border-bottom:
+            1px solid #ddd;
+
+        padding-bottom:
+            12px;
+
+        margin-bottom:
+            12px;
+    }}
+
+
+    /* ================================================
+       Layer buttons
+       ================================================ */
+
+    .pli-layer-button {{
+
+        width:100%;
+
+        margin:2px 0;
+
+        padding:6px 8px;
+
+        border:1px solid #ccc;
+
+        border-radius:4px;
+
         background:white;
-        border:2px solid gray;
-        z-index:9999;
-        padding:12px;
-        font-size:13px;
-    ">
 
-    <h4><b>Pharmacy Location Intelligence (PLI)</b></h4>
-    <a href="https://github.com/bouzarjomehr/Pharmacy-Location-Intelligence" target="_blank" rel="noopener noreferrer">
-       📄 Project Documentation & Source Code on Github</a><br><br>
+        text-align:left;
 
-    <h4><b>Legends:</b></h4>
-    <b>Recommended Pharmacy Locations</b><br>
+        cursor:pointer;
 
-    <span style="color:#00441b;">●</span> Rank 1–20<br>
-    <span style="color:#1b7837;">●</span> Rank 21–40<br>
-    <span style="color:#5aae61;">●</span> Rank 41–60<br>
-    <span style="color:#a6d96a;">●</span> Rank 61–80<br>
-    <span style="color:#d9f0d3;">●</span> Rank 81–100
+        font-size:12px;
 
-    <br><br>
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease;
+    }}
 
-    <b>Healthcare Facilities</b><br>
 
-    <span style="color:#023047;">●</span> Hospital<br>
-    <span style="color:#219ebc;">●</span> Clinic<br>
-    <span style="color:#8ecae6;">●</span> Doctor<br>
-    <span style="color:#dd0000;">●</span> Pharmacy
+    .pli-layer-button:hover {{
 
-    <br><br>
+        background:#f0f0f0;
+    }}
 
-    Heatmap = Population Density
+
+    .pli-layer-button.active {{
+
+        background:#e8f5e9;
+
+        border-color:#2e7d32;
+
+        color:#1b5e20;
+
+        font-weight:bold;
+    }}
+
+
+    /* ================================================
+       Ranking list
+       ================================================ */
+
+    .pli-rank-button {{
+
+        width:100%;
+
+        margin:2px 0;
+
+        padding:5px 8px;
+
+        text-align:left;
+
+        border:1px solid #ddd;
+
+        border-radius:4px;
+
+        background:white;
+
+        cursor:pointer;
+
+        font-size:12px;
+
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            box-shadow 0.15s ease;
+    }}
+
+
+    .pli-rank-button:hover {{
+
+        background:#f0f0f0;
+
+        border-color:#aaa;
+    }}
+
+
+    .pli-rank-button.active {{
+
+        background:#e8f5e9;
+
+        border-color:#2e7d32;
+
+        box-shadow:
+            inset 4px 0 0 #2e7d32;
+
+        font-weight:bold;
+    }}       
+
+    #pli-ranking-list {{
+
+        max-height: 430px;
+
+        overflow-y: auto;
+
+        padding-right: 3px;
+    }}
+
+
+    </style>
+
+
+    <!-- =============================================
+         Toggle button
+         ============================================= -->
+
+    <button
+        id="pli-sidebar-toggle"
+        onclick="
+            const sidebar =
+                document.getElementById('pli-sidebar');
+
+            sidebar.classList.toggle('closed');
+
+            const isClosed =
+                sidebar.classList.contains('closed');
+
+            this.innerHTML =
+                isClosed
+                ? '☰ Rankings & Legend'
+                : '✕ Close Panel';
+        "
+    >
+        ✕ Close Panel
+    </button>
+
+
+    <!-- =============================================
+         Sidebar
+         ============================================= -->
+
+    <div id="pli-sidebar">
+
+
+        <!-- =========================================
+             Title
+             ========================================= -->
+
+        <h3>
+            Pharmacy Location Intelligence (PLI)
+        </h3>
+
+
+        <!-- =========================================
+             Documentation
+             ========================================= -->
+
+        <div class="pli-section">
+
+            <a
+                href="https://github.com/bouzarjomehr/Pharmacy-Location-Intelligence"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                📄 Project Documentation & Source Code
+            </a>
+
+        </div>
+
+
+        <!-- =========================================
+             Legend
+             ========================================= -->
+
+        <div class="pli-section">
+
+            <h4>
+                Recommended Locations Legends
+            </h4>
+
+
+            <div>
+                <span style="
+                    color:#00441b;
+                    font-size:18px;
+                ">●</span>
+                Rank 1–20
+            </div>
+
+
+            <div>
+                <span style="
+                    color:#1b7837;
+                    font-size:18px;
+                ">●</span>
+                Rank 21–40
+            </div>
+
+
+            <div>
+                <span style="
+                    color:#5aae61;
+                    font-size:18px;
+                ">●</span>
+                Rank 41–60
+            </div>
+
+
+            <div>
+                <span style="
+                    color:#a6d96a;
+                    font-size:18px;
+                ">●</span>
+                Rank 61–80
+            </div>
+
+
+            <div>
+                <span style="
+                    color:#d9f0d3;
+                    font-size:18px;
+                ">●</span>
+                Rank 81–100
+            </div>
+
+
+            <h4>
+                Healthcare Facilities Legends
+            </h4>
+
+
+            <div>
+                <span style="
+                    color:#023047;
+                    font-size:18px;
+                ">●</span>
+                Hospital
+            </div>
+
+
+            <div>
+                <span style="
+                    color:#219ebc;
+                    font-size:18px;
+                ">●</span>
+                Clinic
+            </div>
+
+
+            <div>
+                <span style="
+                    color:#8ecae6;
+                    font-size:18px;
+                ">●</span>
+                Doctor
+            </div>
+
+
+            <div>
+                <span style="
+                    color:#dd0000;
+                    font-size:18px;
+                ">●</span>
+                Pharmacy
+            </div>
+
+
+            <br>
+
+
+            <div>
+                🔥 Heatmap = Population Density
+            </div>
+
+        </div>
+
+
+        <!-- =========================================
+             Layer Controls
+             ========================================= -->
+
+        <div class="pli-section">
+
+            <h4>
+                Map Layers
+            </h4>
+
+
+            <button
+                class="pli-layer-button"
+                onclick="
+                    if ({map_name}.hasLayer(
+                        {road_layer.get_name()}
+                    )) {{
+
+                        {map_name}.removeLayer(
+                            {road_layer.get_name()}
+                        );
+
+                        this.classList.remove('active');
+
+                    }} else {{
+
+                        {road_layer.get_name()}.addTo(
+                            {map_name}
+                        );
+
+                        this.classList.add('active');
+                    }}
+                "
+            >
+                🛣 Road Network
+            </button>
+
+            <button
+                class="pli-layer-button"
+                onclick="
+                    if ({map_name}.hasLayer(
+                        {population_layer.get_name()}
+                    )) {{
+
+                        {map_name}.removeLayer(
+                            {population_layer.get_name()}
+                        );
+
+                        this.classList.remove('active');
+
+                    }} else {{
+
+                        {population_layer.get_name()}.addTo(
+                            {map_name}
+                        );
+
+                        this.classList.add('active');
+                    }}
+                "
+            >
+                👥 Population Density
+            </button>
+
+
+            <button
+                class="pli-layer-button active"
+                onclick="
+                    if ({map_name}.hasLayer(
+                        {pharmacy_layer.get_name()}
+                    )) {{
+
+                        {map_name}.removeLayer(
+                            {pharmacy_layer.get_name()}
+                        );
+
+                        this.classList.remove('active');
+
+                    }} else {{
+
+                        {pharmacy_layer.get_name()}.addTo(
+                            {map_name}
+                        );
+
+                        this.classList.add('active');
+                    }}
+                "
+            >
+                💊 Existing Pharmacies
+            </button>
+
+
+            <button
+                class="pli-layer-button active"
+                onclick="
+                    if ({map_name}.hasLayer(
+                        {healthcare_layer.get_name()}
+                    )) {{
+
+                        {map_name}.removeLayer(
+                            {healthcare_layer.get_name()}
+                        );
+
+                        this.classList.remove('active');
+
+                    }} else {{
+
+                        {healthcare_layer.get_name()}.addTo(
+                            {map_name}
+                        );
+
+                        this.classList.add('active');
+                    }}
+                "
+            >
+                🏥 Healthcare Facilities
+            </button>
+
+
+            <button
+                class="pli-layer-button active"
+                onclick="
+                    if ({map_name}.hasLayer(
+                        {candidate_layer.get_name()}
+                    )) {{
+
+                        {map_name}.removeLayer(
+                            {candidate_layer.get_name()}
+                        );
+
+                        this.classList.remove('active');
+
+                    }} else {{
+
+                        {candidate_layer.get_name()}.addTo(
+                            {map_name}
+                        );
+
+                        this.classList.add('active');
+                    }}
+                "
+            >
+                📍 Recommended Locations
+            </button>
+
+        </div>
+
+
+        <!-- =========================================
+             Rankings
+             ========================================= -->
+
+        <div class="pli-section">
+
+            <h4>
+                Recommended Locations
+            </h4>
+
+
+            <div style="
+                color:#666;
+                margin-bottom:8px;
+            ">
+                Click a rank to move to the candidate
+                and open its details.
+            </div>
+
+
+            <div id="pli-ranking-list">
+
+                {rank_buttons}
+
+            </div>
+
+        </div>
+
 
     </div>
     """
 
     m.get_root().html.add_child(
-        folium.Element(legend)
+        folium.Element(sidebar)
     )
-
-    # =================================================
-    # Layer Control
-    # =================================================
-
-    folium.LayerControl(
-        collapsed=False
-    ).add_to(m)
 
     # -------------------------------------------------
     # Save
