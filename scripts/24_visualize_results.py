@@ -228,13 +228,22 @@ def main():
     healthcare_layer.add_to(m)
 
     # =================================================
-    # Recommended Locations
+    # Candidates
     # =================================================
 
     candidate_layer = folium.FeatureGroup(
         name="Recommended Pharmacy Locations",
         show=True,
     )
+
+    # =================================================
+    # Candidate Quick Comparison Layer
+    # =================================================
+
+    candidate_comparison_layer = folium.FeatureGroup(
+        name="Candidate Quick Comparison",
+        show=False,
+    )    
 
     # =================================================
     # Recommended Candidate Locations
@@ -421,6 +430,42 @@ def main():
             candidate_layer
         )
 
+        # -------------------------------------------------
+        # Quick Comparison Label
+        # -------------------------------------------------
+
+        comparison_html = f"""
+        <div class="pli-candidate-quick-label">
+            <div class="pli-candidate-rank">
+                Rank {rank}
+            </div>
+
+            <div>
+                Score:
+                {candidate.final_score:.2f}
+            </div>
+
+            <div>
+                Main Driver:
+                {candidate.main_reason}
+            </div>
+        </div>
+        """
+
+        comparison_marker = folium.Marker(
+            [
+                candidate.geometry.y,
+                candidate.geometry.x,
+            ],
+            icon=folium.DivIcon(
+                html=comparison_html,
+            ),
+        )
+
+        comparison_marker.add_to(
+            candidate_comparison_layer
+        )        
+
         candidate_markers.append(
             {
                 "rank": rank,
@@ -432,6 +477,7 @@ def main():
         )
 
     candidate_layer.add_to(m)
+    candidate_comparison_layer.add_to(m)
 
     # =================================================
     # Interactive Sidebar
@@ -595,6 +641,9 @@ def main():
 
         margin-top: 15px;
         margin-bottom: 8px;
+        background-color: #f2f2f2;
+        padding: 5px;
+        border-radius: 5px;        
     }}
 
 
@@ -663,6 +712,32 @@ def main():
         font-weight:bold;
     }}
 
+    /* ================================================
+    Candidate Quick Comparison Labels
+    ================================================ */
+
+    .pli-candidate-quick-label {{
+        background: rgba(255,255,255,0.95);
+        border: 1px solid #777;
+        border-radius: 5px;
+        padding: 4px 7px;
+        font-family: Arial, sans-serif;
+        font-size: 10px;
+        line-height: 1.25;
+        color: #222;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+        white-space: nowrap;
+        width: 130px;
+        text-align: center;
+        transform: translate(-50%, -110%);
+        margin-bottom: 8px;
+    }}
+
+    .pli-candidate-rank {{
+        font-weight: bold;
+        font-size: 11px;
+        margin-bottom: 2px;
+    }}   
 
     /* ================================================
        Ranking list
@@ -776,7 +851,7 @@ def main():
         <div class="pli-section">
 
             <a
-                href="https://github.com/bouzarjomehr/Pharmacy-Location-Intelligence"
+                href="https://github.com/bouzarjomehr/PLI"
                 target="_blank"
                 rel="noopener noreferrer"
             >
@@ -793,7 +868,7 @@ def main():
         <div class="pli-section">
 
             <h4>
-                Recommended Locations Legends
+                Candidates Legends
             </h4>
 
 
@@ -1034,8 +1109,34 @@ def main():
                     }}
                 "
             >
-                📍 Recommended Locations
+                📍 Recommended Candidates
             </button>
+
+            <button
+                class="pli-layer-button"
+                onclick="
+                    if ({map_name}.hasLayer(
+                        {candidate_comparison_layer.get_name()}
+                    )) {{
+
+                        {map_name}.removeLayer(
+                            {candidate_comparison_layer.get_name()}
+                        );
+
+                        this.classList.remove('active');
+
+                    }} else {{
+
+                        {candidate_comparison_layer.get_name()}.addTo(
+                            {map_name}
+                        );
+
+                        this.classList.add('active');
+                    }}
+                "
+            >
+                ⚖️ Candidate Quick Comparison
+            </button>            
 
         </div>
 
@@ -1047,7 +1148,7 @@ def main():
         <div class="pli-section">
 
             <h4>
-                Recommended Locations
+                Candidates Ranking
             </h4>
 
 
