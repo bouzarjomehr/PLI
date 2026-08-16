@@ -590,7 +590,7 @@ def main():
 
         width: 340px;
 
-        height: 90vh;
+        height: calc(100vh - 100px);
 
         background:
             rgba(255,255,255,0.98);
@@ -1135,7 +1135,7 @@ def main():
                     }}
                 "
             >
-                ⚖️ Candidate Quick Comparison
+                ⚖️ Candidates Quick Comparison
             </button>            
 
         </div>
