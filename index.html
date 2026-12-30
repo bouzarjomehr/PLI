@@ -3,28 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Pharmacy Location Intelligence interactive map">
+
     <title>PLI | Pharmacy Location Intelligence</title>
+    <meta name="description" content="Explore an interactive Pharmacy Location Intelligence map identifying and ranking candidate locations for new pharmacies using healthcare access, population, prescription demand, competition, and road-network indicators.">
+    <meta name="keywords" content="Pharmacy Location Intelligence, PLI, pharmacy location planning, GIS, healthcare accessibility, spatial analysis, pharmacy site selection">
+    <meta name="author" content="Pharmacy Location Intelligence Project">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#174a35">
+    <meta name="application-name" content="Pharmacy Location Intelligence">
+
+    <link rel="canonical" href="https://bouzarjomehr.github.io/PLI/">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Pharmacy Location Intelligence">
+    <meta property="og:title" content="PLI | Pharmacy Location Intelligence">
+    <meta property="og:description" content="Interactive GIS-based analysis and ranking of candidate pharmacy locations.">
+    <meta property="og:url" content="https://bouzarjomehr.github.io/PLI/">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="PLI | Pharmacy Location Intelligence">
+    <meta name="twitter:description" content="Interactive GIS-based analysis and ranking of candidate pharmacy locations.">
+
     <style>
         html, body {
             width: 100%;
             height: 100%;
             margin: 0;
             overflow: hidden;
+            background: #f5f7f5;
+            font-family: Arial, sans-serif;
         }
+
         iframe {
             display: block;
             width: 100%;
             height: 100%;
             border: 0;
         }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
     </style>
 </head>
 <body>
-    <iframe
-        src="outputs/PLI_candidate_locations_map.html"
-        title="PLI Interactive Map"
-        allowfullscreen>
-    </iframe>
+    <main>
+        <h1 class="sr-only">Pharmacy Location Intelligence</h1>
+        <p class="sr-only">
+            An interactive geographic information system for exploring and ranking
+            candidate pharmacy locations using population density, prescription
+            demand, existing pharmacies, healthcare facilities, competition, and
+            road-network indicators. The map includes candidate rankings and
+            location-level scoring details.
+        </p>
+
+        <iframe
+            src="outputs/PLI_candidate_locations_map.html"
+            title="Interactive Pharmacy Location Intelligence Map"
+            allowfullscreen
+            loading="eager">
+        </iframe>
+    </main>
+
+    <noscript>
+        <p>This interactive map requires JavaScript. Enable JavaScript to explore the map.</p>
+    </noscript>
 </body>
 </html>
