@@ -1,0 +1,67 @@
+name: Regenerate PLI Interactive Map
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/regenerate-map.yml"
+      - "scripts/24_visualize_results.py"
+      - "config/app_config.py"
+      - "config/scoring.json"
+      - "requirements.txt"
+      - "data/processed/best_areas.geojson"
+      - "data/processed/master_database.geojson"
+      - "data/processed/roads_clean.geojson"
+      - "data/processed/population_heatmap.geojson"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pli-map-generation
+  cancel-in-progress: true
+
+jobs:
+  generate-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate interactive map
+        run: python scripts/24_visualize_results.py
+
+      - name: Verify generated map
+        run: |
+          test -s outputs/PLI_candidate_locations_map.html
+          echo "Generated map size:"
+          du -h outputs/PLI_candidate_locations_map.html
+
+      - name: Commit updated map
+        run: |
+          if git diff --quiet -- outputs/PLI_candidate_locations_map.html; then
+            echo "The generated map is unchanged."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs/PLI_candidate_locations_map.html
+          git commit -m "Regenerate interactive PLI map"
+          git push
