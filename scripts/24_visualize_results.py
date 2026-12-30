@@ -549,6 +549,11 @@ def main():
     sidebar = f"""
     <style>
 
+    /* Grayscale street basemap while Road Network is active */
+    .pli-grayscale-basemap .leaflet-tile-pane {
+        filter: grayscale(100%) brightness(1.04) contrast(0.92);
+    }
+
     /* ================================================
        Sidebar toggle button
        ================================================ */
@@ -990,12 +995,20 @@ def main():
                             {road_layer.get_name()}
                         );
 
+                        {map_name}.getContainer().classList.remove(
+                            'pli-grayscale-basemap'
+                        );
+
                         this.classList.remove('active');
 
                     }} else {{
 
                         {road_layer.get_name()}.addTo(
                             {map_name}
+                        );
+
+                        {map_name}.getContainer().classList.add(
+                            'pli-grayscale-basemap'
                         );
 
                         this.classList.add('active');
