@@ -550,9 +550,9 @@ def main():
     <style>
 
     /* Grayscale street basemap while Road Network is active */
-    .pli-grayscale-basemap .leaflet-tile-pane {
+    .pli-grayscale-basemap .leaflet-tile-pane {{
         filter: grayscale(100%) brightness(1.04) contrast(0.92);
-    }
+    }}
 
     /* ================================================
        Sidebar toggle button
