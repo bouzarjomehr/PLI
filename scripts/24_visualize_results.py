@@ -31,13 +31,6 @@ MASTER_DATABASE = (
     / "master_database.geojson"
 )
 
-ROADS = (
-    ROOT
-    / "data"
-    / "processed"
-    / "roads_clean.geojson"
-)
-
 POPULATION = (
     ROOT
     / "data"
@@ -80,16 +73,6 @@ def main():
         MASTER_DATABASE
     )
 
-    roads = (
-        gpd.read_file(ROADS)[
-            [
-                "geometry",
-                "road_type",
-                "road_weight",
-            ]
-        ]
-        .copy()
-        .to_crs(app_config.OUTPUT_CRS)
     )
 
     population = (
@@ -108,33 +91,6 @@ def main():
         zoom_start=MAP_ZOOM,
         tiles="OpenStreetMap",
     )
-
-    # =================================================
-    # Roads
-    # =================================================
-
-    # Create a dedicated pane for roads using Folium's supported API.
-    folium.map.CustomPane(
-        "road",
-        z_index=350,
-    ).add_to(m)
-
-    road_layer = folium.FeatureGroup(
-        name="Road Network",
-        show=False,
-    )
-
-    folium.GeoJson(
-        roads,
-        pane="road",
-        style_function=lambda _: {
-            "color": "#555555",
-            "weight": 1.2,
-            "opacity": 0.85,
-        },
-    ).add_to(road_layer)
-
-    road_layer.add_to(m)
 
     # =================================================
     # Population Heatmap
@@ -561,12 +517,6 @@ def main():
         filter: grayscale(100%) brightness(1.04) contrast(0.92);
     }}
 
-    /* Road-only mode: hide the basemap and all overlays except roads */
-    /* Keep the overlay pane visible because the custom road pane is nested inside it.
-       Other overlays are removed from the map by the Road Network Only control. */
-    .pli-road-only .leaflet-tile-pane {{
-        display: none !important;
-    }}
 
     /* ================================================
        Sidebar toggle button
@@ -1010,65 +960,6 @@ def main():
                 ◐ Black & White Map
             </button>
 
-            <button
-                id="pli-road-only-toggle"
-                class="pli-layer-button"
-                onclick="
-                    const mapContainer = {map_name}.getContainer();
-                    const roadOnly = mapContainer.classList.contains('pli-road-only');
-
-                    if (!roadOnly) {{
-                        window.pliRoadOnlyPreviousLayers = [
-                            {population_layer.get_name()},
-                            {pharmacy_layer.get_name()},
-                            {healthcare_layer.get_name()},
-                            {candidate_layer.get_name()},
-                            {candidate_comparison_layer.get_name()}
-                        ].filter(function(layer) {{
-                            return {map_name}.hasLayer(layer);
-                        }});
-
-                        [
-                            {population_layer.get_name()},
-                            {pharmacy_layer.get_name()},
-                            {healthcare_layer.get_name()},
-                            {candidate_layer.get_name()},
-                            {candidate_comparison_layer.get_name()}
-                        ].forEach(function(layer) {{
-                            if ({map_name}.hasLayer(layer)) {{
-                                {map_name}.removeLayer(layer);
-                            }}
-                        }});
-
-                        if (!{map_name}.hasLayer({road_layer.get_name()})) {{
-                            {road_layer.get_name()}.addTo({map_name});
-                        }}
-
-                        mapContainer.classList.add('pli-road-only');
-                        mapContainer.classList.remove('pli-grayscale-basemap');
-                        document.getElementById('pli-grayscale-toggle').classList.remove('active');
-                        this.classList.add('active');
-                    }} else {{
-                        mapContainer.classList.remove('pli-road-only');
-
-                        if ({map_name}.hasLayer({road_layer.get_name()})) {{
-                            {map_name}.removeLayer({road_layer.get_name()});
-                        }}
-
-                        (window.pliRoadOnlyPreviousLayers || []).forEach(function(layer) {{
-                            layer.addTo({map_name});
-                        }});
-
-                        window.pliRoadOnlyPreviousLayers = [];
-                        this.classList.remove('active');
-                    }}
-
-                    setTimeout(function() {{
-                        {map_name}.invalidateSize();
-                    }}, 100);
-                "
-            >
-                🛣 Road Network Only
             </button>
 
             <button
