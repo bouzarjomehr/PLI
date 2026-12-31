@@ -73,8 +73,6 @@ def main():
         MASTER_DATABASE
     )
 
-    )
-
     population = (
         gpd.read_file(
             POPULATION
