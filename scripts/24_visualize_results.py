@@ -114,16 +114,7 @@ def main():
     # =================================================
 
     # Dedicated pane keeps roads visible in Road Network Only mode.
-    m.get_root().html.add_child(
-        folium.Element(
-            f"""
-            <script>
-                {m.get_name()}.createPane('roadPane');
-                {m.get_name()}.getPane('roadPane').style.zIndex = 450;
-            </script>
-            """
-        )
-    )
+    m.create_pane("road", index=450)
 
     road_layer = folium.FeatureGroup(
         name="Road Network",
