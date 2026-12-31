@@ -113,6 +113,18 @@ def main():
     # Roads
     # =================================================
 
+    # Dedicated pane keeps roads visible in Road Network Only mode.
+    m.get_root().html.add_child(
+        folium.Element(
+            f"""
+            <script>
+                {m.get_name()}.createPane('roadPane');
+                {m.get_name()}.getPane('roadPane').style.zIndex = 450;
+            </script>
+            """
+        )
+    )
+
     road_layer = folium.FeatureGroup(
         name="Road Network",
         show=False,
@@ -120,10 +132,11 @@ def main():
 
     folium.GeoJson(
         roads,
+        pane="roadPane",
         style_function=lambda _: {
-            "color": "#808080",
-            "weight": 1,
-            "opacity": 0.40,
+            "color": "#555555",
+            "weight": 1.2,
+            "opacity": 0.85,
         },
     ).add_to(road_layer)
 
@@ -549,9 +562,23 @@ def main():
     sidebar = f"""
     <style>
 
-    /* Grayscale street basemap while Road Network is active */
+    /* Black-and-white basemap mode */
     .pli-grayscale-basemap .leaflet-tile-pane {{
         filter: grayscale(100%) brightness(1.04) contrast(0.92);
+    }}
+
+    /* Road-only mode: hide the basemap and all overlays except roads */
+    .pli-road-only .leaflet-tile-pane,
+    .pli-road-only .leaflet-overlay-pane,
+    .pli-road-only .leaflet-marker-pane,
+    .pli-road-only .leaflet-shadow-pane,
+    .pli-road-only .leaflet-tooltip-pane,
+    .pli-road-only .leaflet-popup-pane {{
+        display: none !important;
+    }}
+
+    .pli-road-only .leaflet-road-pane {{
+        display: block !important;
     }}
 
     /* ================================================
@@ -985,37 +1012,76 @@ def main():
 
 
             <button
+                id="pli-grayscale-toggle"
                 class="pli-layer-button"
                 onclick="
-                    if ({map_name}.hasLayer(
-                        {road_layer.get_name()}
-                    )) {{
-
-                        {map_name}.removeLayer(
-                            {road_layer.get_name()}
-                        );
-
-                        {map_name}.getContainer().classList.remove(
-                            'pli-grayscale-basemap'
-                        );
-
-                        this.classList.remove('active');
-
-                    }} else {{
-
-                        {road_layer.get_name()}.addTo(
-                            {map_name}
-                        );
-
-                        {map_name}.getContainer().classList.add(
-                            'pli-grayscale-basemap'
-                        );
-
-                        this.classList.add('active');
-                    }}
+                    const mapContainer = {map_name}.getContainer();
+                    mapContainer.classList.toggle('pli-grayscale-basemap');
+                    this.classList.toggle('active');
                 "
             >
-                🛣 Road Network
+                ◐ Black & White Map
+            </button>
+
+            <button
+                id="pli-road-only-toggle"
+                class="pli-layer-button"
+                onclick="
+                    const mapContainer = {map_name}.getContainer();
+                    const roadOnly = mapContainer.classList.contains('pli-road-only');
+
+                    if (!roadOnly) {{
+                        window.pliRoadOnlyPreviousLayers = [
+                            {population_layer.get_name()},
+                            {pharmacy_layer.get_name()},
+                            {healthcare_layer.get_name()},
+                            {candidate_layer.get_name()},
+                            {candidate_comparison_layer.get_name()}
+                        ].filter(function(layer) {{
+                            return {map_name}.hasLayer(layer);
+                        }});
+
+                        [
+                            {population_layer.get_name()},
+                            {pharmacy_layer.get_name()},
+                            {healthcare_layer.get_name()},
+                            {candidate_layer.get_name()},
+                            {candidate_comparison_layer.get_name()}
+                        ].forEach(function(layer) {{
+                            if ({map_name}.hasLayer(layer)) {{
+                                {map_name}.removeLayer(layer);
+                            }}
+                        }});
+
+                        if (!{map_name}.hasLayer({road_layer.get_name()})) {{
+                            {road_layer.get_name()}.addTo({map_name});
+                        }}
+
+                        mapContainer.classList.add('pli-road-only');
+                        mapContainer.classList.remove('pli-grayscale-basemap');
+                        document.getElementById('pli-grayscale-toggle').classList.remove('active');
+                        this.classList.add('active');
+                    }} else {{
+                        mapContainer.classList.remove('pli-road-only');
+
+                        if ({map_name}.hasLayer({road_layer.get_name()})) {{
+                            {map_name}.removeLayer({road_layer.get_name()});
+                        }}
+
+                        (window.pliRoadOnlyPreviousLayers || []).forEach(function(layer) {{
+                            layer.addTo({map_name});
+                        }});
+
+                        window.pliRoadOnlyPreviousLayers = [];
+                        this.classList.remove('active');
+                    }}
+
+                    setTimeout(function() {{
+                        {map_name}.invalidateSize();
+                    }}, 100);
+                "
+            >
+                🛣 Road Network Only
             </button>
 
             <button
