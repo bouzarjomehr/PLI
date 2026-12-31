@@ -113,13 +113,11 @@ def main():
     # Roads
     # =================================================
 
-    # Create a dedicated Leaflet pane for roads after the map is initialized.
-    m.get_root().script.add_child(
-        folium.Element(
-            f"{m.get_name()}.createPane('road'); "
-            f"{m.get_name()}.getPane('road').style.zIndex = 450;"
-        )
-    )
+    # Create a dedicated pane for roads using Folium's supported API.
+    folium.map.CustomPane(
+        "road",
+        z_index=450,
+    ).add_to(m)
 
     road_layer = folium.FeatureGroup(
         name="Road Network",
@@ -564,17 +562,10 @@ def main():
     }}
 
     /* Road-only mode: hide the basemap and all overlays except roads */
-    .pli-road-only .leaflet-tile-pane,
-    .pli-road-only .leaflet-overlay-pane,
-    .pli-road-only .leaflet-marker-pane,
-    .pli-road-only .leaflet-shadow-pane,
-    .pli-road-only .leaflet-tooltip-pane,
-    .pli-road-only .leaflet-popup-pane {{
+    /* Keep the overlay pane visible because the custom road pane is nested inside it.
+       Other overlays are removed from the map by the Road Network Only control. */
+    .pli-road-only .leaflet-tile-pane {{
         display: none !important;
-    }}
-
-    .pli-road-only .leaflet-road-pane {{
-        display: block !important;
     }}
 
     /* ================================================
