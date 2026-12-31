@@ -116,7 +116,7 @@ def main():
     # Create a dedicated pane for roads using Folium's supported API.
     folium.map.CustomPane(
         "road",
-        z_index=450,
+        z_index=350,
     ).add_to(m)
 
     road_layer = folium.FeatureGroup(
