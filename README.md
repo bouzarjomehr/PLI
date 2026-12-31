@@ -42,17 +42,9 @@ Therefore, the complete scoring behavior can be modified **without editing any P
 
 Phase 3 is an optional validation layer developed to evaluate the robustness, interpretability, and practical behavior of the decision framework. Since it serves as a supplementary analytical phase rather than the core workflow, its implementation is not described in detail throughout this README.
 
-Instead, all validation outputs, statistical summaries, figures, and detailed interpretations are documented in:
+Instead, all validation outputs, statistical summaries, figures, and detailed interpretations are documented in the repository under `outputs/validation/`. The interactive final map can be explored online at:
 
-```
-outputs/validation/
-```
-
-including the accompanying report:
-
-```
-outputs/validation/validation_analysis_interpretation.md
-```
+[Open the interactive PLI map](https://bouzarjomehr.github.io/PLI/)
 
 This keeps the main documentation focused on the operational pipeline (Phases 1–2), while preserving the complete validation framework as a separate reproducible research appendix.
 
@@ -84,20 +76,9 @@ The modular architecture also allows additional criteria (traffic, socioeconomic
 
 # Quick Start (View Results Only)
 
-If you only want to explore the final results, you only need:
+If you only want to explore the final results, open the interactive map:
 
-```text
-outputs/
-    PLI_candidate_locations_map.html
-```
-
-Simply open
-
-```text
-outputs/PLI_candidate_locations_map.html
-```
-
-using any modern web browser.
+[https://bouzarjomehr.github.io/PLI/](https://bouzarjomehr.github.io/PLI/)
 
 No Python installation is required.
 
