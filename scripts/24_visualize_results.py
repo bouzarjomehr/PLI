@@ -113,8 +113,13 @@ def main():
     # Roads
     # =================================================
 
-    # Dedicated pane keeps roads visible in Road Network Only mode.
-    m.create_pane("road", index=450)
+    # Create a dedicated Leaflet pane for roads after the map is initialized.
+    m.get_root().script.add_child(
+        folium.Element(
+            f"{m.get_name()}.createPane('road'); "
+            f"{m.get_name()}.getPane('road').style.zIndex = 450;"
+        )
+    )
 
     road_layer = folium.FeatureGroup(
         name="Road Network",
@@ -123,7 +128,7 @@ def main():
 
     folium.GeoJson(
         roads,
-        pane="roadPane",
+        pane="road",
         style_function=lambda _: {
             "color": "#555555",
             "weight": 1.2,
